@@ -46,7 +46,6 @@ class ServiceAreaTabMixin:
         self.service_area_origins_edit.setPlaceholderText(
             "origin_a,6.566500,53.219400\norigin_b,6.563600,53.218100"
         )
-        self.service_area_origins_edit.setMaximumBlockCount(500)
         origins_layout.addWidget(self.service_area_origins_edit)
         self.service_area_pick_status_label = QLabel(
             "Pick On Map appends one origin per map click. Selected point features "
