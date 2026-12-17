@@ -186,6 +186,10 @@ class ServiceAreaTabMixin:
             "the origins, treating them as destinations (static only; no "
             "departure time)."
         )
+        self.service_area_max_geometry_points_edit = QLineEdit("1000000")
+        self.service_area_max_geometry_points_edit.setToolTip(
+            "Upper limit of geometry points in the response."
+        )
         road_form.addRow("Snap distance m", self.service_area_snap_distance_edit)
         road_form.addRow("Direction", self.service_area_direction_combo)
         road_form.addRow("Output mode", self.service_area_output_mode_combo)
@@ -193,6 +197,7 @@ class ServiceAreaTabMixin:
         road_form.addRow("", self.service_area_segments_check)
         road_form.addRow("Boundary mode", self.service_area_boundary_mode_combo)
         road_form.addRow("Multi-origin mode", self.service_area_multi_origin_mode_combo)
+        road_form.addRow("Max geometry points", self.service_area_max_geometry_points_edit)
         layout.addWidget(self.service_area_road_group)
 
         self.service_area_temporal_group = self._build_street_temporal_group(
@@ -736,6 +741,11 @@ class ServiceAreaTabMixin:
                 "diagnostics": True,
                 "segments": self.service_area_segments_check.isChecked()
                 or (self.service_area_band_mode_combo.currentData() == "none"),
+                "max_geometry_points": self.parse_int_with_default(
+                    self.service_area_max_geometry_points_edit.text(),
+                    "Max geometry points",
+                    1000000,
+                ),
             },
         }
         simplification_tolerance = self.parse_optional_float(
