@@ -3,7 +3,6 @@
 import json
 import math
 import re
-import socket
 from itertools import islice
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from .compat import (
     MSG_WARNING,
     vector_temporal_mode_instant,
 )
+from .request_errors import request_error_message
 
 SERVICE_AREA_DIRECT_LOAD_BYTES = 50 * 1024 * 1024
 TEMPORAL_FIELD_CANDIDATES = (
@@ -65,18 +65,7 @@ class ResultsMixin:
                 url, payload, local_output_path
             )
         except Exception as exc:
-            # A read timeout comes as socket.timeout, a connect timeout as a
-            # URLError whose reason is one.
-            if isinstance(exc, socket.timeout) or isinstance(
-                getattr(exc, "reason", None), socket.timeout
-            ):
-                self.alert(
-                    "API request failed: no answer within {:g} seconds. "
-                    "Increase 'Timeout seconds' in the Settings tab and run "
-                    "it again.".format(self.timeout_seconds())
-                )
-            else:
-                self.alert("API request failed: {}".format(exc))
+            self.alert(request_error_message(exc, self.timeout_seconds()))
             return False
 
         self.log("Saved API response to {}".format(saved_path))
