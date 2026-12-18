@@ -92,6 +92,7 @@ pub(crate) struct ServiceAreaOriginExpansion {
 #[derive(Debug, Clone)]
 struct ServiceAreaOriginBand {
     origin_id: String,
+    facilities_reachable: Option<u32>,
     origin_component_id: Option<u32>,
     fallback_used: bool,
     origin_hop_distance_m: Option<f64>,
@@ -366,6 +367,7 @@ pub(crate) fn execute_service_area_with_graph(
 
                     origin_bands.push(ServiceAreaOriginBand {
                         origin_id: expansion.origin_id.clone(),
+                        facilities_reachable: None,
                         origin_component_id: expansion.representative_origin.component_id,
                         fallback_used: expansion.fallback_used,
                         origin_hop_distance_m: expansion.origin_hop_distance_m,
@@ -426,6 +428,7 @@ pub(crate) fn execute_service_area_with_graph(
 
                     origin_bands.push(ServiceAreaOriginBand {
                         origin_id: expansion.origin_id.clone(),
+                        facilities_reachable: None,
                         origin_component_id: expansion.representative_origin.component_id,
                         fallback_used: expansion.fallback_used,
                         origin_hop_distance_m: expansion.origin_hop_distance_m,
@@ -2022,6 +2025,7 @@ fn merge_service_area_bands(bands: Vec<ServiceAreaOriginBand>) -> Vec<ServiceAre
             }
             ServiceAreaOriginBand {
                 origin_id: String::new(),
+                facilities_reachable: None,
                 origin_component_id: None,
                 fallback_used,
                 origin_hop_distance_m,
@@ -2068,6 +2072,7 @@ fn cut_service_area_bands(bands: Vec<ServiceAreaOriginBand>) -> Vec<ServiceAreaO
                     .entry(band.origin_id.clone())
                     .or_insert_with(|| ServiceAreaOriginBand {
                         origin_id: band.origin_id.clone(),
+                        facilities_reachable: band.facilities_reachable,
                         origin_component_id: band.origin_component_id,
                         fallback_used: band.fallback_used,
                         origin_hop_distance_m: band.origin_hop_distance_m,
@@ -2144,6 +2149,7 @@ fn build_service_area_features(
         ) {
             features.push(ServiceAreaFeature {
                 origin_id: origin_id.clone(),
+                facilities_reachable: band.facilities_reachable,
                 band_start_limit: band.band_start_limit,
                 threshold_id: band.threshold_id.clone(),
                 threshold_limit: band.threshold_limit,
@@ -2180,6 +2186,7 @@ fn build_service_area_features(
         ) {
             features.push(ServiceAreaFeature {
                 origin_id,
+                facilities_reachable: band.facilities_reachable,
                 band_start_limit: band.band_start_limit,
                 threshold_id: band.threshold_id.clone(),
                 threshold_limit: band.threshold_limit,
@@ -2274,6 +2281,7 @@ fn service_area_segments_for_band(
 fn service_area_segment_feature(segment: ServiceAreaSegment) -> ServiceAreaFeature {
     ServiceAreaFeature {
         origin_id: segment.origin_id,
+        facilities_reachable: None,
         band_start_limit: segment.band_start_limit,
         threshold_id: segment.threshold_id,
         threshold_limit: segment.threshold_limit,
