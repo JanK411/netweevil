@@ -3,6 +3,7 @@
 import json
 import math
 import re
+import socket
 from itertools import islice
 from pathlib import Path
 
@@ -64,7 +65,18 @@ class ResultsMixin:
                 url, payload, local_output_path
             )
         except Exception as exc:
-            self.alert("API request failed: {}".format(exc))
+            # A read timeout comes as socket.timeout, a connect timeout as a
+            # URLError whose reason is one.
+            if isinstance(exc, socket.timeout) or isinstance(
+                getattr(exc, "reason", None), socket.timeout
+            ):
+                self.alert(
+                    "API request failed: no answer within {:g} seconds. "
+                    "Increase 'Timeout seconds' in the Settings tab and run "
+                    "it again.".format(self.timeout_seconds())
+                )
+            else:
+                self.alert("API request failed: {}".format(exc))
             return False
 
         self.log("Saved API response to {}".format(saved_path))
